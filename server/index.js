@@ -178,60 +178,87 @@ app.post("/logout", (req, res) => {
 
 app.post("/reset-password", async (req, res) => {
   try {
-    const token = req.cookies?.token;
-    const { oldPassword, confirmNewPassword } = req.body;
+    const { email, secretKey, newPassword, confirmPassword } = req.body;
 
-    if (!token) {
+    // Check password matching
+    if (newPassword !== confirmPassword) {
       return res.status(400).json({
-        message: "Token not found",
+        message: [{ msg: 'Password does not match' }]
       });
     }
 
-    const decoded = jwt.verify(token, process.env.JWT_SECRET);
-
-    console.log(decoded);
-
-    const userId = decoded.id;
-    const email = decoded.email;
-
-    const [rows] = await db.query(
-      "SELECT * FROM users where id = ? && email = ?",
-      [userId, email],
+    // Find user
+    const [users] = await db.query(
+      `SELECT id FROM users WHERE email = ?`,
+      [email]
     );
 
-    const user = rows[0];
+    if (users.length === 0) {
+      return res.status(404).json({
+        message: [{ msg: 'User not found' }]
+      });
+    }
 
-    const isMatch = await bcrypt.compare(oldPassword, user.password);
+    const user_id = users[0].id;
 
-    if (!isMatch) {
+    // Find secret key
+    const [rows] = await db.query(
+      `SELECT * FROM secretKeys WHERE user_id = ?`,
+      [user_id]
+    );
+
+    if (rows.length === 0) {
+      return res.status(404).json({
+        message: [{ msg: 'Secret key not found' }]
+      });
+    }
+
+    const secret_key = rows[0].secrete_key;
+    const hint = rows[0].hint;
+
+    // Compare secret key
+    const comparedSecretKey = await bcrypt.compare(
+      secretKey,
+      secret_key
+    );
+
+    if (!comparedSecretKey) {
       return res.status(400).json({
-        message: "old password is incorrect",
+        message: [{
+          msg: 'Wrong Secret Key Entered!',
+          hint: hint
+        }]
       });
     }
 
-    if (oldPassword === confirmNewPassword) {
+    // Hash new password
+    const hashedPassword = await bcrypt.hash(newPassword, 10);
+
+    // Update password
+    const [result] = await db.query(
+      `UPDATE users SET password = ? WHERE id = ? AND email = ?`,
+      [hashedPassword, user_id, email]
+    );
+
+    if (result.affectedRows === 0) {
       return res.status(400).json({
-        message: "Try new password from old one",
+        message: [{ msg: 'Password update failed' }]
       });
     }
 
-    if (isMatch) {
-      const hashPassword = await bcrypt.hash(confirmNewPassword, 10);
-      await db.query(
-        "UPDATE users SET password = ? WHERE id = ? && email = ?",
-        [hashPassword, userId, email],
-      );
+    return res.status(200).json({
+      message: [{ msg: 'Password Updated Successfully' }]
+    });
 
-      return res.status(200).json({
-        message: "Password Changed",
-      });
-    }
   } catch (error) {
-    return res.status(401).json({
-      message: "Invalid or expired token",
+    console.log(error);
+
+    return res.status(500).json({
+      message: 'Server error'
     });
   }
 });
+
 
 /* FORGOT PASSWORD - SEND RESET EMAIL */
 
