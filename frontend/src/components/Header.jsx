@@ -50,9 +50,47 @@ const Header = () => {
     }
   };
 
-  // const currentDateTodo = todoPending.filter(
-  //   todo => todo.specialDate <= date && todo.status === "pending"
-  // )
+  const handleResetPassword = async () => {
+
+    const { value: formValues } = await Swal.fire({
+      title: 'Update Secret Key',
+      html: `
+        <input id="hint" type="text"
+          class="swal2-input" placeholder="Hint">
+
+        <input id="secret_key" type="text"
+          class="swal2-input" placeholder="Secret Key">
+      `,
+      showCancelButton: true,
+      confirmButtonText: 'Update',
+      cancelButtonText: 'Cancel',
+
+      preConfirm: () => {
+        const hint = document.getElementById('hint').value
+        const secret_key = document.getElementById('secret_key').value
+
+        if (!hint || !secret_key) {
+          Swal.showValidationMessage('Please fill both fields')
+          return false
+        }
+
+        return { hint, secret_key }
+      }
+    })
+
+    if (formValues) {
+      try {
+        const response = await axios.post('http://localhost:3000/update-secret-key', {formValues}, {withCredentials: true})
+
+        alert('Secret Key Updated')
+      } catch (error) {
+        console.log(error);
+        
+      }
+
+      // Call your reset password API here
+    }
+  }
 
 
   return (
@@ -60,6 +98,18 @@ const Header = () => {
       <div style={{marginLeft:'15px', alignItems:'center'}}>
         <img src={logo} width="30px" alt="" />
         <h4>TODO APP</h4>
+
+        <button
+          style={{
+            background: "none",
+            border: "none",
+            textDecoration: "underline",
+            cursor: "pointer",
+          }}
+          onClick={() => handleResetPassword()}
+        >
+          More
+        </button>
       </div>
 
       <div className='bell'>
