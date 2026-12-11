@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react'
 import { NavLink, useNavigate } from 'react-router-dom'
 import axios from 'axios'
 import logo from "/logo.png"
+import Swal from 'sweetalert2'
 
 
 const Header = () => {
