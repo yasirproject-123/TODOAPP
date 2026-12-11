@@ -259,6 +259,54 @@ app.post("/reset-password", async (req, res) => {
   }
 });
 
+app.post('/update-secret-key', async (req, res) => {
+  try {
+    // Get JWT from cookie
+    const token = req.cookies?.token
+
+    if (!token) {
+      return res.status(401).json({
+        message: 'Please login first'
+      })
+    }
+
+    // Verify JWT
+    const user = jwt.verify(token, process.env.JWT_SECRET)
+  
+
+    const { hint, secret_key } = req.body.formValues
+
+    if (!hint || !secret_key) {
+      return res.status(400).json({
+        message: 'All fields are required'
+      })
+    }
+
+
+    // Hash secret key
+    const hashedKey = await bcrypt.hash(secret_key, 10)
+
+    // Update secret key
+    await db.query(
+      `UPDATE secretKeys
+       SET secrete_key = ?, hint = ?
+       WHERE user_id = ?`,
+      [hashedKey, hint, user.id]
+    )
+
+    return res.status(200).json({
+      message: 'Secret key updated successfully'
+    })
+
+  } catch (error) {
+    console.log(error)
+
+    return res.status(500).json({
+      message: 'Internal server error'
+    })
+  }
+})
+
 
 /* FORGOT PASSWORD - SEND RESET EMAIL */
 
