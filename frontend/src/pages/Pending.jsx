@@ -20,6 +20,7 @@ const Pending = () => {
       .get(`${API}/todos/today`,{withCredentials:true})
       .then((result) => {
         setTodoPending(result.data.todos);
+        console.log(result.data)
         window.dispatchEvent(new Event("todoUpdated"));
       })
       .catch((error) => {
