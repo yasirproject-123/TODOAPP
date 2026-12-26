@@ -609,21 +609,20 @@ app.get("/todos/today", async (req, res) => {
     const [rows] = await db.query(
       `
             SELECT *
-            FROM todolist
-            WHERE user_id = ?
-                AND(
-                (
+              FROM todolist
+              WHERE user_id = 1
+                AND status = 'Pending'
+                AND (
+                  (
                     type = 'daily'
-                    AND specialDate <= CURDATE()
-                    AND status = 'pending'
-                    
-                )
-                OR
-                (
-                    type = 'monthly'
-                    AND specialDate <= CURDATE()
-                    )
+                    AND specialDate < CURRENT_DATE()
                   )
+                  OR
+                  (
+                    type = 'monthly'
+                    AND specialDate < CURRENT_DATE()
+                  )
+                )
         `,
       [user_id],
     );
