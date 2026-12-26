@@ -615,12 +615,12 @@ app.get("/todos/today", async (req, res) => {
                 AND (
                   (
                     type = 'daily'
-                    AND specialDate < CURRENT_DATE()
+                    AND specialDate <= CURRENT_DATE()
                   )
                   OR
                   (
                     type = 'monthly'
-                    AND specialDate < CURRENT_DATE()
+                    AND specialDate <= CURRENT_DATE()
                   )
                 )
         `,
