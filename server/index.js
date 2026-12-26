@@ -611,7 +611,7 @@ app.get("/todos/today", async (req, res) => {
             SELECT *
               FROM todolist
               WHERE user_id = 1
-                AND status = 'Pending'
+                AND status = 'pending'
                 AND (
                   (
                     type = 'daily'
