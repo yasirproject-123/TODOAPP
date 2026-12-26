@@ -16,6 +16,7 @@ const TotoPending = () => {
       .get(`${API}/todos`, { withCredentials: true })
       .then((result) => {
         setTodos(result.data.todos);
+        console.log(result.data)
         window.dispatchEvent(new Event("todoUpdated"));
       })
       .catch((error) => {
