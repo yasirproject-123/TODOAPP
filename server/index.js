@@ -562,6 +562,7 @@ app.get("/todos", async (req, res) => {
     res.json({
       success: true,
       todos: rows,
+      user:user_id
     });
   } catch (error) {
     console.log(error);
