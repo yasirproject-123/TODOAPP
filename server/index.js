@@ -554,7 +554,7 @@ app.get("/todos", async (req, res) => {
       `
             SELECT *
             FROM todolist
-            WHERE user_id = ?
+            WHERE user_id = 1
         `,
       [user_id],
     );
