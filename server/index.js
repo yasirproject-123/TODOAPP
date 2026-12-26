@@ -554,7 +554,7 @@ app.get("/todos", async (req, res) => {
       `
             SELECT *
             FROM todolist
-            WHERE user_id = 1
+            WHERE user_id = ?
         `,
       [user_id],
     );
@@ -562,7 +562,6 @@ app.get("/todos", async (req, res) => {
     res.json({
       success: true,
       todos: rows,
-      user:user_id
     });
   } catch (error) {
     console.log(error);
@@ -604,7 +603,8 @@ app.get("/todos/today", async (req, res) => {
     }
 
     // 3. Get the logged-in user's ID
-    const user_id = user.id;
+    // const user_id = user.id;
+    const user_id = 1;
 
     const [rows] = await db.query(
       `
